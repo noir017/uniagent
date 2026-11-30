@@ -11,7 +11,7 @@ ARG NODE_VERSION=24.22.1-1nodesource1
 ARG TELEPORT_CHANNEL=stable/v18
 # 必须 <= 集群 auth 版本（当前集群 18.10.0），agent 不允许比 auth 新
 ARG TELEPORT_VERSION=18.10.0
-ARG TZ=Asia/Shanghai
+ARG TZ=Asia/Singapore
 
 ENV DEBIAN_FRONTEND=noninteractive \
     LANG=C.UTF-8 \

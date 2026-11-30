@@ -2,6 +2,12 @@
 # uniagent entrypoint：修正挂载目录属主 + 首次运行补齐 home 骨架
 set -euo pipefail
 
+# 按运行时 TZ 同步系统时区，确保不读 TZ 环境变量的程序也拿到一致时区
+if [ -n "${TZ:-}" ] && [ -f "/usr/share/zoneinfo/${TZ}" ]; then
+    ln -snf "/usr/share/zoneinfo/${TZ}" /etc/localtime
+    printf '%s\n' "${TZ}" > /etc/timezone
+fi
+
 USERNAME="${USERNAME:-user}"
 HOME_DIR="/home/${USERNAME}"
 UID_N="$(id -u "${USERNAME}")"

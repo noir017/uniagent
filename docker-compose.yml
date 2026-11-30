@@ -14,7 +14,7 @@ services:
     # 要用见 README「sshd」「Teleport（agentless）」。回滚到 agent 模式才需要改 command：
     # command: ["teleport","start","-c","/etc/teleport/teleport.yaml"]
     environment:
-      - TZ=Asia/Shanghai
+      - TZ=Asia/Singapore
       - USERNAME=user
       # fleetherd webui 的终端面板后端（ttyd）。默认不起。
       #
