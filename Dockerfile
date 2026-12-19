@@ -178,7 +178,7 @@ RUN set -eux; \
 ARG UNIAGENT_TOOLS="opencode,claude,codex,agy,fleetherd,go"
 ARG FLEETHERD_VERSION=3.96.0
 ARG FLEETHERD_SHA256=121c7adf1a60e0df972943363617adad00ccaf2cee1b6cff950140d15e7e00c4
-ARG GO_VERSION=1.27.0
+ARG GO_VERSION=1.27.5
 ARG CLAUDE_CODE_VERSION=latest
 COPY agents/ /usr/local/lib/ua-tools/
 COPY codex/config.toml /usr/local/share/ua-tools/codex-config.toml

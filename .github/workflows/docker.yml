@@ -107,7 +107,7 @@ jobs:
           - { flavor: lite, tools: 'opencode,agy,go', cache: lite-arm64, platform: linux/arm64, arch: arm64, runner: ubuntu-24.04-arm }
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           # 被复用时必须显式收 ref。调用方是 schedule / workflow_dispatch 事件，
           # 它的 github.sha 是**运行开始那一刻**的 main HEAD —— 也就是 bump 那个
@@ -169,7 +169,7 @@ jobs:
 
       - name: Upload digest
         if: github.event_name != 'pull_request'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: digests-${{ matrix.flavor }}-${{ matrix.arch }}
           path: ${{ runner.temp }}/digests/*
@@ -193,7 +193,7 @@ jobs:
         run: echo "IMAGE=${REGISTRY}/$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_ENV"
 
       - name: Download digests
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           path: ${{ runner.temp }}/digests
           pattern: digests-${{ matrix.flavor }}-*
