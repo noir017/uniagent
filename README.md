@@ -336,13 +336,16 @@ tmux attach -t fleetherd-daemon                  # 贴现场
 fleetherd 可以跑在自己的容器（`ghcr.io/noir017/fleetherd`）里，把这台当成[远程主机](https://github.com/noir017/fleetherd/blob/main/docs/remote-hosts.md)：
 经 ssh 连进来，自己装一个小服务（`~/.fleetherd/remote/`），由它起 agent。这时内置网关不该再跑——
 把 `~/.config/fleetherd/config.yaml` 挪走，entrypoint 就不起它。3.0.0 首次连上一台主机时，网关把
-`~/.talkcode` 移成 `~/.fleetherd`，并留一个 `~/.talkcode -> .fleetherd` 软链。为此镜像做了三件事：
+`~/.talkcode` 移成 `~/.fleetherd`，并留一个 `~/.talkcode -> .fleetherd` 软链。为此镜像做了四件事：
 
 - **`claude-agent-acp` 在 PATH 上**（`/usr/local/bin`，链到 fleetherd 自带的那份，版本跟 fleetherd 走）。
   远程 cc 在主机的 PATH 上找它。
 - **登录环境补齐**：远程 agent 的环境是 `bash -i -l` 的登录环境，sshd 起的会话看不到 Dockerfile 的
   `ENV`，也不经过 `fleetherd-daemon.sh`。所以 `CLAUDE_CODE_EXECUTABLE` 写进
   `/etc/profile.d/20-claude-code.sh`，`LANG`/`LC_ALL` 写进 `05-locale.sh`。模型 key 本来就在 `~/.bashrc`。
+- **`fleetherd` 用网关下发的那份**：`/etc/profile` 会重置 PATH，`bash -lc 'fleetherd …'` 原本会落到镜像自带的旧版。
+  `/etc/profile.d/90-fleetherd-remote.sh` 在远程 agent 的登录 shell 里把下发的 CLI 放回最前；普通终端不受影响。
+  `~/bin`、`~/.local/bin` 里自己装的同名命令仍排在它前面，别往那儿装 fleetherd。
 - **终端 socket 可挪位置**：`UNIAGENT_WEB_TERMINAL_SOCK` 把 ttyd 的 socket 放进两个容器都挂了的目录；
   网关容器必须也以 uid 1001 运行（socket 是 0600）。
 

@@ -91,7 +91,7 @@ RUN set -eux; \
     printf '%s\n' \
       'export PATH="$HOME/.local/bin:$PATH"' \
       'export EDITOR=${EDITOR:-vim}' \
-      '[ -f /etc/bash_completion ] && . /etc/bash_completion' \
+      'if [ -n "${BASH_VERSION:-}" ] && [ -f /etc/bash_completion ]; then . /etc/bash_completion; fi' \
       > /etc/profile.d/10-uniagent.sh; \
     printf '%s\n' \
       'case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) export PATH="$HOME/.local/bin:$PATH";; esac' \
@@ -218,6 +218,15 @@ RUN printf '%s\n' \
 # 写进第 8 段会让后面所有下载层的缓存一起作废。
 RUN printf '%s\n' 'export LANG="${LANG:-C.UTF-8}" LC_ALL="${LC_ALL:-C.UTF-8}"' \
       > /etc/profile.d/05-locale.sh
+
+# 远程 agent 的登录 shell 里 `fleetherd` 用网关下发的那份，而不是镜像自带的（见脚本开头）。
+# 测试就在这里跑，不过就不出镜像：测的是镜像里真实的 /etc/profile。tmpfs 盖住 /opt/ua，
+# 测试在里面放的假「旧版 CLI」不进镜像。
+COPY profile.d/ /etc/profile.d/
+RUN --mount=type=bind,source=test,target=/mnt/test --mount=type=tmpfs,target=/opt/ua \
+    set -eux; \
+    chown ${USERNAME} /opt/ua; \
+    runuser -u ${USERNAME} -- python3 -I /mnt/test/test_fleetherd_path.py
 
 # fleetherd 的 pod 互通（pod.yaml 里写了 peer:）：网关把其他 pod 的 Host 块和主机公钥写进
 # ~/.fleetherd/ssh/，这里让 ssh / scp / rsync / git 都读它，于是 `ssh <主机>.pod` 直接可用。
