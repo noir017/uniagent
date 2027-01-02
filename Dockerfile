@@ -176,8 +176,8 @@ RUN set -eux; \
 # CLAUDE_CODE_VERSION 由 CI 解析成 npm latest 的具体版本传进来，所以「镜像里是构建那天的 claude」
 # 和以前一样；本地构建不传就是 latest（装上以后只在 `ua-tools update` 时升）。
 ARG UNIAGENT_TOOLS="opencode,claude,codex,agy,fleetherd,go"
-ARG FLEETHERD_VERSION=4.24.0
-ARG FLEETHERD_SHA256=461dd09b65ecbe978a1ce928cfdfa7b6717e62c17e0f4c6f7f8b537d98f57f59
+ARG FLEETHERD_VERSION=4.25.0
+ARG FLEETHERD_SHA256=4c9c4ed2eb8beac99dfc99c033df9102f94bd7ab2b3bebc6160e4f71b08a9098
 ARG GO_VERSION=1.27.5
 ARG CLAUDE_CODE_VERSION=latest
 COPY agents/ /usr/local/lib/ua-tools/
